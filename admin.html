@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Purrlie ♡ Admin</title>
+<style>
+:root{--bg:#fff9fc;--paper:#fff;--ink:#463443;--muted:#927f90;--pink:#e58bae;--line:#f0e3eb;--bad:#a53f65;--good:#39785b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Arial,sans-serif}
+main{width:min(850px,calc(100% - 32px));margin:42px auto}.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 15px 45px #5b374e12;margin:18px 0}
+h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:36px;margin:0}h2{font-size:24px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:700;margin:15px 0 6px}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fffafd;color:var(--ink)}
+button{border:0;border-radius:999px;background:var(--ink);color:white;padding:12px 19px;font-weight:700;cursor:pointer;margin:12px 8px 0 0}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#f8dce8;color:var(--ink)}button.danger{background:var(--bad)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.slot{border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0}.preview{width:100%;max-height:260px;object-fit:contain;background:#fcf6fa;border-radius:10px;margin-top:10px}
+[hidden]{display:none!important}.notice{padding:12px 14px;border-radius:12px;background:#fff4f8;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px}.notice.error{color:var(--bad);background:#fff5f6}.notice.ok{color:var(--good);background:#f3fbf6}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.panel{padding:19px}main{margin:24px auto}h1{font-size:31px}}
+</style>
+</head>
+<body><main>
+<header><h1>Purrlie ♡ Admin</h1><p class="muted">Private image manager · administrator access only</p></header>
+<section class="panel" id="loginPanel">
+<h2>Administrator sign in</h2>
+<p class="muted">Use the administrator account created in Firebase Authentication.</p>
+<form id="loginForm">
+<label for="email">Email</label><input id="email" type="email" value="theboyslikeit.ru@gmail.com" readonly autocomplete="username">
+<label for="password">Password</label><input id="password" type="password" required autocomplete="current-password" disabled>
+<button id="signIn" type="submit" disabled>Sign in</button>
+</form>
+<div id="loginStatus" class="notice">Checking Firebase configuration…</div>
+</section>
+<section class="panel" id="manager" hidden>
+<div class="grid"><div><h2>Image library</h2><p class="muted">Upload a replacement image for a public website slot. Changes are saved to Firebase and displayed on the website.</p></div><div style="text-align:right"><button class="secondary" id="logout">Sign out</button></div></div>
+<div id="slots"></div><div id="status" class="notice" role="status">Ready.</div>
+</section>
+</main>
+<script type="module">
+const ADMIN_EMAIL = 'theboyslikeit.ru@gmail.com';
+const $ = (s) => document.querySelector(s);
+const loginMessage = (message, type='') => { $('#loginStatus').textContent = message; $('#loginStatus').className = 'notice' + (type ? ' '+type : ''); };
+const managerMessage = (message, type='') => { $('#status').textContent = message; $('#status').className = 'notice' + (type ? ' '+type : ''); };
+let auth, db, storage, firebaseModules;
+
+try {
+  const configModule = await import('./firebase-config.js');
+  const firebaseConfig = configModule.firebaseConfig;
+  if (!firebaseConfig || !firebaseConfig.apiKey || String(firebaseConfig.apiKey).includes('PASTE_') || !firebaseConfig.projectId || String(firebaseConfig.projectId).includes('PASTE_')) {
+    throw new Error('Firebase config is still a template. Open firebase-config.js, paste your real Firebase Web App configuration, save it, and upload that file to the Purrlie repository root.');
+  }
+  const appModule = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+  const authModule = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+  const firestoreModule = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+  const storageModule = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js');
+  firebaseModules = { ...authModule, ...firestoreModule, ...storageModule };
+  const app = appModule.initializeApp(firebaseConfig);
+  auth = authModule.getAuth(app);
+  db = firestoreModule.getFirestore(app);
+  storage = storageModule.getStorage(app);
+  $('#password').disabled = false;
+  $('#signIn').disabled = false;
+  loginMessage('Firebase connected. You can sign in.', 'ok');
+
+  const slots = [["alice-portrait","Alice's portrait"],["about-portrait","A little glimpse"],["outfit-1","Outfit 1"]];
+  function renderSlots() {
+    $('#slots').innerHTML = slots.map(([id,label]) => `<div class="slot"><h2>${label}</h2><p class="muted">Storage path: site-images/${id}/image</p><label for="file-${id}">Choose image</label><input id="file-${id}" type="file" accept="image/jpeg,image/png,image/webp"><img id="preview-${id}" class="preview" hidden alt="${label} preview"><div><button data-upload="${id}">Upload / replace</button><button class="danger" data-delete="${id}">Delete image</button></div></div>`).join('');
+    slots.forEach(([id]) => { const input=$(`#file-${id}`); input.addEventListener('change',()=>{const f=input.files[0],img=$(`#preview-${id}`);if(f){img.src=URL.createObjectURL(f);img.hidden=false;}}); });
+    $('#slots').querySelectorAll('[data-upload]').forEach(b=>b.addEventListener('click',()=>upload(b.dataset.upload)));
+    $('#slots').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>remove(b.dataset.delete)));
+  }
+  async function upload(id) {
+    try {
+      const file=$(`#file-${id}`).files[0]; if(!file) throw new Error('Choose an image first.');
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Only JPG, PNG or WebP images are allowed.');
+      if(file.size>8*1024*1024) throw new Error('Maximum file size is 8 MB.');
+      managerMessage('Uploading…');
+      const path=`site-images/${id}/image`, fileRef=firebaseModules.ref(storage,path);
+      await firebaseModules.uploadBytes(fileRef,file,{contentType:file.type,cacheControl:'public,max-age=3600'});
+      const downloadURL=await firebaseModules.getDownloadURL(fileRef);
+      await firebaseModules.setDoc(firebaseModules.doc(db,'siteImages',id),{slot:id,downloadURL,storagePath:path,contentType:file.type,updatedAt:firebaseModules.serverTimestamp()});
+      managerMessage('Image uploaded successfully: '+id,'ok');
+    } catch(e) { managerMessage('Upload failed: '+(e.code ? e.code+' — ' : '')+e.message,'error'); }
+  }
+  async function remove(id) {
+    if(!confirm('Delete this image from the website?')) return;
+    try {
+      managerMessage('Deleting…'); const path=`site-images/${id}/image`;
+      try { await firebaseModules.deleteObject(firebaseModules.ref(storage,path)); } catch(e) { if(e.code!=='storage/object-not-found') throw e; }
+      await firebaseModules.deleteDoc(firebaseModules.doc(db,'siteImages',id));
+      managerMessage('Image deleted: '+id,'ok');
+    } catch(e) { managerMessage('Delete failed: '+(e.code ? e.code+' — ' : '')+e.message,'error'); }
+  }
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('#signIn').disabled=true; loginMessage('Signing in…');
+    try { await authModule.signInWithEmailAndPassword(auth,ADMIN_EMAIL,$('#password').value); $('#password').value=''; }
+    catch(err) {
+      const messages = {
+        'auth/invalid-credential':'Incorrect email or password. Check the password in Firebase Authentication.',
+        'auth/user-not-found':'This administrator account does not exist in Firebase Authentication.',
+        'auth/wrong-password':'Incorrect password.',
+        'auth/too-many-requests':'Too many attempts. Wait a while and try again.',
+        'auth/unauthorized-domain':'Add the GitHub Pages domain to Firebase Authentication → Settings → Authorized domains.'
+      };
+      loginMessage((messages[err.code] || 'Sign-in failed: '+(err.code || '')+' '+err.message),'error');
+    } finally { $('#signIn').disabled=false; }
+  });
+  $('#logout').addEventListener('click',()=>authModule.signOut(auth));
+  authModule.onAuthStateChanged(auth, async user => {
+    const allowed=!!user && user.email===ADMIN_EMAIL && user.emailVerified;
+    $('#loginPanel').hidden=allowed; $('#manager').hidden=!allowed;
+    if(user && user.email!==ADMIN_EMAIL) { loginMessage('This account is not the authorized administrator.','error'); await authModule.signOut(auth); }
+    else if(user && !user.emailVerified) { loginMessage('Email address is not verified. Open the verification email from Firebase, confirm the address, then sign in again.','error'); await authModule.signOut(auth); }
+    if(allowed) renderSlots();
+  });
+} catch (e) {
+  $('#password').disabled = true; $('#signIn').disabled = true;
+  loginMessage('Setup problem: '+e.message+'\n\nRequired files in the same GitHub Pages folder: index.html, admin.html and firebase-config.js. The firebase-config.js file must contain the real Web App config from Firebase Console → Project settings → Your apps.','error');
+}
+</script>
+</body></html>
