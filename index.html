@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9fc">
+  <meta name="description" content="Create a personal custom video request with Alice at Purrlie Custom Studio.">
+  <meta name="robots" content="index,follow">
+  <title>Purrlie Custom Studio ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#fff9fc; --paper:#fff; --pink:#f2a6c1; --pink-soft:#f8dce8;
+      --lavender:#dcd3f5; --plum:#463443; --muted:#9b8797; --rose:#e58bae;
+      --line:#f0e3eb; --shadow:0 18px 55px rgba(91,55,78,.09);
+      --radius:24px; --serif:"Playfair Display",Georgia,serif; --sans:"DM Sans",Arial,sans-serif;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{margin:0;background:var(--bg);color:var(--plum);font-family:var(--sans);font-size:15px;line-height:1.65;overflow-x:hidden}
+    body.modal-open{overflow:hidden}
+    a{color:inherit;text-decoration:none}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    img{max-width:100%}
+    ::selection{background:var(--pink-soft);color:var(--plum)}
+    .serif{font-family:var(--serif);font-weight:500;letter-spacing:-.035em;line-height:1.12}
+    .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);font-weight:700}
+    .muted{color:var(--muted)}
+    .wrap{width:min(1160px,calc(100% - 48px));margin:auto}
+    .section{padding:112px 0;position:relative}
+    .section-head{max-width:650px;margin:0 auto 48px;text-align:center}
+    .section-head h2{font-size:clamp(36px,5vw,56px);margin:12px 0 16px}
+    .section-head p{color:var(--muted);margin:0}
+    .btn{border:1px solid transparent;border-radius:999px;padding:14px 23px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:13px;transition:transform .25s,box-shadow .25s,background .25s,border-color .25s;min-height:48px}
+    .btn:hover{transform:translateY(-3px)}
+    .btn-primary{background:var(--plum);color:#fff;box-shadow:0 9px 24px rgba(70,52,67,.16)}
+    .btn-primary:hover{background:#5a4055;box-shadow:0 13px 30px rgba(70,52,67,.2)}
+    .btn-soft{background:#fff;color:var(--plum);border-color:var(--line)}
+    .btn-soft:hover{border-color:var(--pink);box-shadow:0 8px 22px rgba(91,55,78,.07)}
+    .btn-pink{background:var(--pink-soft);color:var(--plum)}
+    .btn-small{padding:10px 16px;min-height:40px;font-size:12px}
+    .nav{height:78px;position:sticky;top:0;z-index:30;background:rgba(255,249,252,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(240,227,235,.8)}
+    .nav-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:-.05em;white-space:nowrap}
+    .brand span{color:var(--rose)}
+    .nav-links{display:flex;align-items:center;gap:30px;font-size:12px;font-weight:600;color:#806d7d}
+    .nav-links a{transition:color .2s}
+    .nav-links a:hover{color:var(--rose)}
+    .nav-actions{display:flex;align-items:center;gap:12px}.language-switch{display:flex;gap:4px}.language-switch .btn[aria-pressed="true"]{background:var(--pink-soft);border-color:var(--pink)}
+    .menu-toggle{display:none;border:1px solid var(--line);background:#fff;border-radius:50%;width:43px;height:43px;color:var(--plum);font-size:19px}
+    .hero{padding:76px 0 96px;min-height:640px;display:flex;align-items:center;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:76px;align-items:center}
+    .hero-copy{position:relative;z-index:2}
+    .hero h1{font-size:clamp(48px,6.4vw,78px);margin:18px 0 22px;max-width:650px}
+    .hero h1 em{font-style:normal;color:var(--rose)}
+    .hero-copy>p{font-size:16px;line-height:1.85;color:var(--muted);max-width:530px;margin:0 0 30px}
+    .hero-buttons{display:flex;flex-wrap:wrap;gap:12px}
+    .micro-note{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;margin-top:27px}
+    .micro-note b{color:var(--rose)}
+    .hero-visual{height:480px;position:relative;display:grid;place-items:center}
+    .portrait-frame{width:min(390px,82%);height:440px;border-radius:190px 190px 28px 28px;background:linear-gradient(145deg,#f8dce8,#e8def8);padding:12px;transform:rotate(2deg);box-shadow:var(--shadow);position:relative}
+    .portrait-placeholder[hidden]{display:none!important}.managed-image{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.managed-image[hidden]{display:none!important}.about-managed-image{height:100%;border-radius:15px 155px 15px 15px;object-fit:cover}.outfit-image img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.portrait-placeholder{height:100%;border:1px dashed rgba(130,95,120,.35);border-radius:180px 180px 20px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;color:#927c90;background:rgba(255,255,255,.34)}
+    .portrait-placeholder .placeholder-icon{font-size:42px;margin-bottom:14px}
+    .portrait-placeholder strong{font-family:var(--serif);font-size:22px;font-weight:500}
+    .portrait-placeholder small{font-size:11px;max-width:190px;margin-top:8px;line-height:1.6}
+    .float{position:absolute;color:var(--rose);animation:float 5s ease-in-out infinite;pointer-events:none}
+    .float.f1{top:44px;left:8%;font-size:27px}.float.f2{right:4%;top:130px;font-size:21px;animation-delay:-2s}.float.f3{bottom:36px;left:7%;font-size:17px;animation-delay:-3s}
+    .sticker{position:absolute;right:0;bottom:35px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);padding:14px 19px;border-radius:17px;font-family:var(--serif);font-size:17px;transform:rotate(-5deg)}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-13px) rotate(8deg)}}
+    .about-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:90px;align-items:center}
+    .about-art{height:430px;background:linear-gradient(150deg,#f5e9f2,#f8dce8);border-radius:26px 170px 26px 26px;padding:18px;position:relative}
+    .about-art .portrait-placeholder{background:rgba(255,255,255,.28);border-radius:15px 155px 15px 15px}
+    .about-card{position:absolute;right:-28px;bottom:28px;background:#fff;border:1px solid var(--line);padding:18px 22px;border-radius:18px;box-shadow:var(--shadow);max-width:190px}
+    .about-card strong{font-family:var(--serif);font-size:20px;display:block}
+    .about-card span{font-size:11px;color:var(--muted)}
+    .about-copy h2{font-size:clamp(38px,5vw,58px);margin:12px 0 22px}
+    .about-copy p{color:var(--muted);line-height:1.95}
+    .about-sign{font-family:var(--serif);font-size:25px;color:var(--rose);margin-top:22px}
+    .builder-section{background:#fff5f9}
+    .builder-shell{max-width:900px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow);overflow:hidden}
+    .builder-top{padding:30px 38px 22px;border-bottom:1px solid var(--line)}
+    .builder-topline{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}
+    .builder-topline strong{font-family:var(--serif);font-size:21px;font-weight:500}
+    .step-count{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+    .progress{height:5px;background:#f5eaf0;border-radius:9px;overflow:hidden}
+    .progress span{display:block;height:100%;width:20%;background:linear-gradient(90deg,var(--pink),var(--rose));border-radius:9px;transition:width .4s}
+    .builder-body{padding:38px}
+    .step-panel{animation:stepIn .35s ease both}
+    @keyframes stepIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .step-title{font-family:var(--serif);font-size:clamp(29px,4vw,40px);font-weight:500;line-height:1.2;margin:0 0 9px}
+    .step-subtitle{color:var(--muted);margin:0 0 28px;font-size:13px}
+    .choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .choice-card{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;min-height:104px;transition:.2s;color:var(--plum)}
+    .choice-card:hover{border-color:#eab0c7;transform:translateY(-2px)}
+    .choice-card.selected{border:1.5px solid var(--rose);background:#fff7fa;box-shadow:0 0 0 3px rgba(229,139,174,.12)}
+    .choice-card strong{display:block;font-size:15px;margin-bottom:4px}
+    .choice-card span{font-size:12px;color:var(--muted)}
+    .choice-card .price{display:block;color:var(--rose);font-weight:700;font-size:15px;margin-top:9px}
+    .choice-card .checkmark{position:absolute;right:12px;top:12px;color:var(--rose);opacity:0;font-size:14px}
+    .choice-card.selected .checkmark{opacity:1}
+    .outfit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+    .outfit-card{border:1px solid var(--line);background:#fff;border-radius:17px;overflow:hidden;padding:0;text-align:left;transition:.2s;color:var(--plum)}
+    .outfit-card:hover{transform:translateY(-3px);border-color:#eab0c7}
+    .outfit-card.selected{border:2px solid var(--rose);box-shadow:0 0 0 3px rgba(229,139,174,.12)}
+    .outfit-image{height:145px;background:linear-gradient(145deg,#f9e5ed,#eee8fa);display:grid;place-items:center;color:#a58ca0;font-size:25px;position:relative}
+    .outfit-image:after{content:"IMAGE PLACEHOLDER";position:absolute;bottom:10px;font-size:8px;letter-spacing:.12em;color:#a58ca0}
+    .outfit-card strong{display:block;padding:12px 12px 2px;font-size:12px}
+    .outfit-card small{display:block;padding:0 12px 12px;color:var(--muted);font-size:10px}
+    .field{display:block;margin:0 0 19px}
+    .field label,.field-label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+    .field input,.field textarea{width:100%;border:1px solid var(--line);background:#fffafd;border-radius:13px;padding:13px 15px;color:var(--plum);outline:none;transition:border .2s,box-shadow .2s}
+    .field input:focus,.field textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(229,139,174,.13)}
+    .field textarea{min-height:112px;resize:vertical}
+    .field input::placeholder,.field textarea::placeholder{color:#b6a6b3}
+    .field-hint{display:block;font-size:10px;color:var(--muted);margin-top:6px}
+    .extras-list{display:grid;gap:10px}
+    .extra-row{display:flex;align-items:flex-start;gap:13px;padding:15px;border:1px solid var(--line);border-radius:15px;cursor:pointer;transition:.2s}
+    .extra-row:hover{border-color:#eab0c7}
+    .extra-row input{accent-color:var(--rose);width:17px;height:17px;margin:3px 0 0;flex:none}
+    .extra-copy{flex:1}.extra-copy strong{font-size:13px;display:block}.extra-copy small{font-size:11px;color:var(--muted);display:block;margin-top:3px}
+    .extra-price{font-size:12px;font-weight:700;color:var(--rose);white-space:nowrap}
+    .notice{padding:14px 16px;background:#fbf7fd;border:1px solid #eee5f5;border-radius:13px;color:#806d7d;font-size:11px;line-height:1.65;margin:20px 0}
+    .builder-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+    .builder-footer .btn{min-width:130px}
+    .summary-list{border:1px solid var(--line);border-radius:17px;overflow:hidden}
+    .summary-row{display:flex;justify-content:space-between;gap:20px;padding:13px 16px;border-bottom:1px solid var(--line);font-size:12px}
+    .summary-row:last-child{border:0}
+    .summary-row span:first-child{color:var(--muted)}
+    .summary-row strong{text-align:right;max-width:65%;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+    .summary-total{display:flex;align-items:center;justify-content:space-between;margin-top:17px;padding:17px 18px;border-radius:15px;background:#fff4f8}
+    .summary-total span{font-size:12px;font-weight:700}.summary-total strong{font-family:var(--serif);font-size:29px;font-weight:600;color:var(--rose)}
+    .summary-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+    .success-panel{text-align:center;padding:20px 0}
+    .success-icon{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;margin:0 auto 20px;background:var(--pink-soft);font-size:29px}
+    .success-panel h3{font-family:var(--serif);font-size:37px;font-weight:500;margin:0 0 12px}
+    .reference{display:inline-block;padding:9px 14px;background:#fbf6fa;border:1px dashed #e7cad8;border-radius:10px;font-weight:700;letter-spacing:.06em;margin:12px 0 20px}
+    .how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .how-card{padding:25px 21px;border:1px solid var(--line);background:#fff;border-radius:20px;min-height:205px;transition:.25s}
+    .how-card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+    .how-number{font-family:var(--serif);font-size:35px;color:var(--rose);opacity:.85}
+    .how-card h3{font-family:var(--serif);font-size:20px;font-weight:500;margin:12px 0 8px}
+    .how-card p{font-size:12px;color:var(--muted);line-height:1.75;margin:0}
+    .faq-wrap{max-width:780px;margin:auto}
+    .faq-item{border-bottom:1px solid var(--line)}
+    .faq-question{width:100%;padding:21px 4px;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;background:transparent;border:0;color:var(--plum);font-weight:700;font-size:14px}
+    .faq-question span:last-child{font-size:22px;color:var(--rose);transition:transform .25s}
+    .faq-answer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+    .faq-answer>div{overflow:hidden}
+    .faq-answer p{color:var(--muted);font-size:13px;margin:0;padding:0 30px 20px 4px;line-height:1.8}
+    .faq-item.open .faq-answer{grid-template-rows:1fr}
+    .faq-item.open .faq-question span:last-child{transform:rotate(45deg)}
+    .contact-card{background:linear-gradient(120deg,#f9e5ed,#f0eafb);border-radius:30px;padding:60px 30px;text-align:center;position:relative;overflow:hidden}
+    .contact-card h2{font-size:clamp(37px,5vw,55px);margin:12px 0}
+    .contact-card p{color:#806d7d;max-width:500px;margin:0 auto 25px}
+    .contact-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+    footer{padding:32px 0 40px;border-top:1px solid var(--line)}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .footer-copy{font-size:10px;color:var(--muted)}
+    .footer-links{display:flex;gap:18px;font-size:11px;color:var(--muted)}
+    .privacy-note{max-width:560px;font-size:10px;color:#aa9ba8;margin-top:15px}
+    .age-overlay{position:fixed;inset:0;z-index:100;background:rgba(53,37,51,.42);backdrop-filter:blur(12px);display:grid;place-items:center;padding:20px}
+    .age-overlay[hidden]{display:none!important}
+    .age-card{width:min(460px,100%);background:var(--bg);border:1px solid #fff;border-radius:28px;padding:42px 36px;text-align:center;box-shadow:0 25px 90px rgba(40,20,36,.24);animation:stepIn .4s ease both}
+    .age-logo{font-family:var(--serif);font-size:32px;margin-bottom:17px}
+    .age-logo span{color:var(--rose)}
+    .age-card h1{font-family:var(--serif);font-size:34px;font-weight:500;margin:0 0 13px}
+    .age-card p{font-size:12px;color:var(--muted);line-height:1.8;margin:0 auto 24px;max-width:330px}
+    .age-actions{display:grid;gap:10px}
+    .age-actions .btn{width:100%}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--plum);color:#fff;padding:12px 18px;border-radius:999px;font-size:12px;z-index:120;transition:.25s;box-shadow:var(--shadow)}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+    .reveal.visible{opacity:1;transform:none}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:900px){
+      .hero-grid{gap:30px}.hero-visual{height:420px}.portrait-frame{height:390px}
+      .about-grid{gap:50px}.how-grid{grid-template-columns:repeat(2,1fr)}
+      .nav-links{gap:17px}
+    }
+    @media(max-width:700px){
+      .wrap{width:min(100% - 34px,560px)}.section{padding:78px 0}
+      .nav{height:68px}.brand{font-size:23px}.nav-actions>.btn{display:none}.language-switch{margin-right:4px}
+      .menu-toggle{display:block}
+      .nav-links{display:none;position:absolute;top:67px;left:0;right:0;background:rgba(255,249,252,.98);padding:14px 24px 22px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}
+      .nav-links.open{display:flex}.nav-links a{padding:12px 0;border-bottom:1px solid var(--line)}
+      .hero{padding:55px 0 68px;min-height:auto}.hero-grid{grid-template-columns:1fr;gap:25px}
+      .hero h1{font-size:clamp(46px,12vw,64px);max-width:530px}
+      .hero-copy>p{font-size:14px}.hero-visual{height:355px}
+      .portrait-frame{height:330px;width:72%}.sticker{right:4%;bottom:18px}
+      .about-grid{grid-template-columns:1fr;gap:40px}.about-art{height:350px;width:90%;margin:auto}
+      .about-card{right:-15px}.about-copy h2{font-size:43px}
+      .section-head{margin-bottom:34px}
+      .builder-top{padding:23px 20px 18px}.builder-body{padding:25px 20px}
+      .choice-grid{grid-template-columns:repeat(2,1fr)}.choice-card{min-height:96px;padding:14px}
+      .outfit-grid{grid-template-columns:repeat(2,1fr)}.outfit-image{height:135px}
+      .builder-footer .btn{min-width:0;flex:1;padding:12px 13px}
+      .summary-row{padding:12px}.summary-row strong{max-width:60%}
+      .how-grid{gap:11px}.how-card{padding:19px 16px;min-height:190px}
+      .contact-card{padding:48px 20px}
+      .footer-inner{justify-content:center;text-align:center}.footer-links{justify-content:center}
+    }
+    @media(max-width:390px){
+      .hero-buttons .btn{width:100%}.choice-grid{gap:8px}.choice-card strong{font-size:13px}
+      .builder-body{padding:22px 15px}.builder-top{padding-left:15px;padding-right:15px}
+      .how-grid{grid-template-columns:1fr 1fr}.how-card h3{font-size:18px}
+      .age-card{padding:35px 23px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+      .reveal{opacity:1;transform:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#home" aria-label="Purrlie home">purrlie<span>♡</span></a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#home">Home</a><a href="#about">About me</a><a href="#custom">Custom videos</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="language-switch" aria-label="Language"><button type="button" id="langEN" class="btn btn-soft btn-small" aria-pressed="true">EN</button><button type="button" id="langRU" class="btn btn-soft btn-small" aria-pressed="false">RU</button></div>
+        <a class="btn btn-primary btn-small" href="#custom">Create your video ♡</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Purrlie custom studio · made with care</div>
+          <h1 class="serif">Something special,<br><em>just for you</em> ♡</h1>
+          <p>Welcome to my little custom studio. Create a personalized video with your favorite details, choose your preferences and let me make something special for you.</p>
+          <div class="hero-buttons">
+            <a class="btn btn-primary" href="#custom">Create your video ♡ <span>↗</span></a>
+            <a class="btn btn-soft" href="#about">Get to know me</a>
+          </div>
+          <div class="micro-note"><b>✧</b> Personal requests · Reviewed by Alice · Private delivery</div>
+        </div>
+        <div class="hero-visual" aria-label="Portrait placeholder for Alice">
+          <span class="float f1">♡</span><span class="float f2">✧</span><span class="float f3">✦</span>
+          <div class="portrait-frame"><img data-site-image="alice-portrait" alt="Alice portrait" class="managed-image" hidden><div class="portrait-placeholder" data-image-placeholder="alice-portrait"><div class="placeholder-icon">♡</div><strong>Alice's portrait</strong><small>Replace this placeholder with your own image in the project assets.</small></div></div>
+          <div class="sticker">a little hello from me ♡</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap about-grid">
+        <div class="about-art reveal">
+          <img data-site-image="about-portrait" alt="A little glimpse" class="managed-image about-managed-image" hidden><div class="portrait-placeholder" data-image-placeholder="about-portrait"><div class="placeholder-icon">✿</div><strong>A little glimpse</strong><small>Your second portrait can go here.</small></div>
+          <div class="about-card"><strong>With love, Alice ♡</strong><span>the girl behind Purrlie</span></div>
+        </div>
+        <div class="about-copy reveal">
+          <div class="eyebrow">The person behind the studio</div>
+          <h2 class="serif">A little about me ♡</h2>
+          <p>Hi, I'm Alice! I'm a 20-year-old transgender girl behind Purrlie.</p>
+          <p>I love creating personal experiences, choosing pretty outfits and adding little details that make each video feel special.</p>
+          <p>This is my own little studio, where you can explore the available options and create something tailored to your preferences.</p>
+          <p>Thank you for supporting me ♡</p>
+          <div class="about-sign">Alice x</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section builder-section" id="custom">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">Your idea, my little studio</div>
+          <h2 class="serif">Let's make it personal ♡</h2>
+          <p>Choose a few details to create your request. Nothing is charged here — I'll review everything and confirm the details with you first.</p>
+        </div>
+        <div class="builder-shell reveal">
+          <div class="builder-top">
+            <div class="builder-topline"><strong>Your custom video</strong><span class="step-count" id="stepCount">STEP 1 OF 5</span></div>
+            <div class="progress" role="progressbar" aria-label="Order builder progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="progressBar"><span id="progressFill"></span></div>
+          </div>
+          <div class="builder-body" id="builderBody" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="section-head reveal"><div class="eyebrow">Simple, personal, straightforward</div><h2 class="serif">How it works ♡</h2><p>Every request is handled personally, from the first message to private delivery.</p></div>
+        <div class="how-grid">
+          <article class="how-card reveal"><div class="how-number">01</div><h3>Choose your video</h3><p>Select the duration and explore the available options.</p></article>
+          <article class="how-card reveal"><div class="how-number">02</div><h3>Personalize it</h3><p>Add your preferences and little details to your request.</p></article>
+          <article class="how-card reveal"><div class="how-number">03</div><h3>Wait for confirmation</h3><p>Alice reviews your request and confirms what can be created, along with the final details.</p></article>
+          <article class="how-card reveal"><div class="how-number">04</div><h3>Receive your video</h3><p>After the details and payment are confirmed, your custom video is created and delivered privately.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head reveal"><div class="eyebrow">A few helpful details</div><h2 class="serif">Questions, perhaps? ♡</h2><p>Here are a few things you might want to know before sending a request.</p></div>
+        <div class="faq-wrap reveal" id="faqList">
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>How do custom video orders work?</span><span>＋</span></button><div class="faq-answer"><div><p>Build your request using the options above and send it to me. I'll review it personally, then message you to confirm availability, details, timing and payment before anything is finalized.</p></div></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>How long does it take to receive my video?</span><span>＋</span></button><div class="faq-answer"><div><p>Timing depends on the request and my current schedule. I'll give you an estimated delivery window when I confirm your order.</p></div></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Can I request something not listed in the menu?</span><span>＋</span></button><div class="faq-answer"><div><p>Of course, you can describe your idea in the preferences field. I'll let you know whether it's something I can comfortably create and whether the price or timing needs to be adjusted.</p></div></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Which payment methods do you accept?</span><span>＋</span></button><div class="faq-answer"><div><p>Available payment methods are discussed privately after your request is reviewed. Please wait for confirmation before sending any payment.</p></div></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Can I change my order after submitting it?</span><span>＋</span></button><div class="faq-answer"><div><p>Yes, you can discuss changes with me before the request is confirmed. Changes after production has started may not always be possible.</p></div></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Are custom videos private?</span><span>＋</span></button><div class="faq-answer"><div><p>Custom requests are intended for private delivery to the customer. Please don't redistribute, repost or share private content without permission.</p></div></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Do I need a Boosty subscription to order a custom video?</span><span>＋</span></button><div class="faq-answer"><div><p>No subscription is required to send a custom request. You can contact me directly using the links below.</p></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="wrap">
+        <div class="contact-card reveal">
+          <div class="eyebrow">A message away</div>
+          <h2 class="serif">Have something in mind? ♡</h2>
+          <p>Not sure what to choose? You can always message me personally. We can talk through your idea and find the right options together.</p>
+          <div class="contact-actions">
+            <a class="btn btn-primary" id="telegramLink" href="https://t.me/" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+            <a class="btn btn-soft" id="boostyLink" href="https://boosty.to/" target="_blank" rel="noopener noreferrer">Boosty ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner">
+        <a class="brand" href="#home">purrlie<span>♡</span></a>
+        <div class="footer-copy">© <span id="year"></span> Purrlie Custom Studio. Made with care.</div>
+        <div class="footer-links"><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#privacy">Privacy</a></div>
+      </div>
+      <p class="privacy-note" id="privacy">18+ only. Please don't include payment details, passwords, identity documents or highly sensitive personal information in your request. Requests are reviewed manually; submitting this form does not create a confirmed order or trigger a payment.</p>
+    </div>
+  </footer>
+
+  <div class="age-overlay" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+    <div class="age-card">
+      <div class="age-logo">purrlie<span>♡</span></div>
+      <h1 id="ageTitle">Welcome to Purrlie ♡</h1>
+      <p>This website contains adult-oriented content and is intended for adults aged 18 and over.</p>
+      <div class="age-actions">
+        <button class="btn btn-primary" id="ageYes">I'm 18 or older</button>
+        <button class="btn btn-soft" id="ageNo">Leave website</button>
+      </div>
+      <p style="font-size:10px;margin:18px auto 0">By continuing, you confirm that you are at least 18 years old.</p>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================
+       PURRLIE SETTINGS — edit this object to update the website.
+       No API keys or payment credentials belong in this file.
+       ========================================================== */
+    const CONFIG = {
+      brand: "Purrlie",
+      creator: "Alice",
+      contact: {
+        telegram: "https://t.me/your_username",
+        boosty: "https://boosty.to/your_page",
+        /* Optional backend endpoint. Leave empty to use copy + Telegram fallback.
+           The endpoint should accept JSON via POST and return a successful 2xx response. */
+        orderEndpoint: ""
+      },
+      currency: "USD",
+      videoLengths: [
+        { id:"5-7", label:"5–7 minutes", price:25 },
+        { id:"10", label:"10 minutes", price:35 },
+        { id:"15", label:"15 minutes", price:45 },
+        { id:"20", label:"20 minutes", price:60 },
+        { id:"30", label:"30 minutes", price:85 },
+        { id:"40", label:"40 minutes", price:110 }
+      ],
+      outfits: [
+        { id:"outfit-1", name:"Outfit 1", description:"A look of your choice", price:0 },
+        { id:"outfit-2", name:"Outfit 2", description:"A look of your choice", price:0 },
+        { id:"outfit-3", name:"Outfit 3", description:"A look of your choice", price:0 },
+        { id:"outfit-4", name:"Outfit 4", description:"A look of your choice", price:0 }
+      ],
+      extraOutfit: { id:"extra-outfit", name:"Additional outfit", description:"Add another outfit to your video.", price:10 },
+      extras: [
+        { id:"greeting", name:"Personal greeting", description:"A personalized greeting using the name you provide.", price:5 },
+        { id:"second-outfit", name:"Second outfit", description:"Include a second outfit in the video.", price:10 },
+        { id:"scenario", name:"Personalized scenario", description:"Suggest a simple theme or scenario for Alice to review.", price:20 },
+        { id:"extra-time", name:"Additional 5 minutes", description:"Extend the selected video by five minutes.", price:15 }
+      ],
+      copy: {
+        title: "Purrlie Custom Studio",
+        note: "Your request is not confirmed until Alice has reviewed and personally confirmed the details."
+      }
+    };
+
+    const state = {
+      step: 1, lengthId: CONFIG.videoLengths[3].id, outfitId: CONFIG.outfits[0].id,
+      extraOutfit: false, extras: new Set(), preferences: "", name: "", reference: "",
+      orderRef: "", requestText: ""
+    };
+    const $ = (selector, root=document) => root.querySelector(selector);
+    const money = value => new Intl.NumberFormat("en-US",{style:"currency",currency:CONFIG.currency,maximumFractionDigits:0}).format(value);
+    const selectedLength = () => CONFIG.videoLengths.find(x=>x.id===state.lengthId);
+    const selectedOutfit = () => CONFIG.outfits.find(x=>x.id===state.outfitId);
+    const total = () => (selectedLength()?.price||0) + (state.extraOutfit?CONFIG.extraOutfit.price:0) + CONFIG.extras.filter(x=>state.extras.has(x.id)).reduce((n,x)=>n+x.price,0);
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const toast = message => {
+      const el=$("#toast"); el.textContent=message; el.classList.add("show");
+      clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2600);
+    };
+
+    function renderStep() {
+      const body=$("#builderBody");
+      $("#stepCount").textContent=`STEP ${state.step} OF 5`;
+      $("#progressFill").style.width=`${state.step*20}%`;
+      $("#progressBar").setAttribute("aria-valuenow",state.step);
+      let content="";
+      if(state.step===1) {
+        content=`<div class="step-panel"><h3 class="step-title">How long should our little video be?</h3><p class="step-subtitle">Choose the length that feels right for you.</p>
+          <div class="choice-grid">${CONFIG.videoLengths.map(x=>`<button type="button" class="choice-card ${state.lengthId===x.id?'selected':''}" data-length="${escapeHTML(x.id)}" aria-pressed="${state.lengthId===x.id}"><span class="checkmark">✓</span><strong>${escapeHTML(x.label)}</strong><span>Personal custom video</span><b class="price">${money(x.price)}</b></button>`).join("")}</div>
+          ${footerButtons(false)}</div>`;
+      } else if(state.step===2) {
+        content=`<div class="step-panel"><h3 class="step-title">Let's choose a look ♡</h3><p class="step-subtitle">Select the outfit you'd like me to wear. Outfit images can be replaced with your own photos.</p>
+          <div class="outfit-grid">${CONFIG.outfits.map((x,i)=>`<button type="button" class="outfit-card ${state.outfitId===x.id?'selected':''}" data-outfit="${escapeHTML(x.id)}" aria-pressed="${state.outfitId===x.id}"><div class="outfit-image"><img data-site-image="outfit-1" alt="Outfit 1" hidden><span>♡</span></div><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(x.description)}</small></button>`).join("")}</div>
+          <label class="extra-row" style="margin-top:15px"><input id="extraOutfit" type="checkbox" ${state.extraOutfit?'checked':''}><span class="extra-copy"><strong>${escapeHTML(CONFIG.extraOutfit.name)}</strong><small>${escapeHTML(CONFIG.extraOutfit.description)}</small></span><span class="extra-price">+${money(CONFIG.extraOutfit.price)}</span></label>
+          ${footerButtons()}</div>`;
+      } else if(state.step===3) {
+        content=`<div class="step-panel"><h3 class="step-title">Make it a little more personal</h3><p class="step-subtitle">Choose any optional extras you'd like to include.</p>
+          <div class="extras-list">${CONFIG.extras.map(x=>`<label class="extra-row"><input type="checkbox" data-extra="${escapeHTML(x.id)}" ${state.extras.has(x.id)?'checked':''}><span class="extra-copy"><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(x.description)}</small></span><span class="extra-price">+${money(x.price)}</span></label>`).join("")}</div>
+          ${footerButtons()}</div>`;
+      } else if(state.step===4) {
+        content=`<div class="step-panel"><h3 class="step-title">Anything else you'd like me to know?</h3><p class="step-subtitle">These details are optional. Keep your request respectful and within the options Alice is comfortable offering.</p>
+          <div class="field"><label for="customerName">Name to use in the video <span class="muted">(optional)</span></label><input id="customerName" maxlength="60" placeholder="How should I address you?" value="${escapeHTML(state.name)}"></div>
+          <div class="field"><label for="preferences">Additional preferences <span class="muted">(optional)</span></label><textarea id="preferences" maxlength="1200" placeholder="Share any details or preferences you'd like me to consider...">${escapeHTML(state.preferences)}</textarea><span class="field-hint">Please don't include private account details, payment information or sensitive personal data.</span></div>
+          <div class="field"><label for="reference">Reference or inspiration <span class="muted">(optional)</span></label><input id="reference" maxlength="300" placeholder="A short description or a public link (not an upload)" value="${escapeHTML(state.reference)}"></div>
+          <div class="notice">Please describe your preferences respectfully. Every request is reviewed and confirmed by Alice before payment. Submitting this form does not guarantee acceptance.</div>
+          ${footerButtons()}</div>`;
+      } else if(state.step===5) {
+        content=summaryMarkup();
+      }
+      body.innerHTML=content;
+      bindStep();
+    }
+
+    function footerButtons(showBack=true) {
+      return `<div class="builder-footer">${showBack?'<button class="btn btn-soft" type="button" data-back>← Back</button>':'<span class="muted" style="font-size:11px">Step 1 · Choose a duration</span>'}<button class="btn btn-primary" type="button" data-next>${state.step===4?'Review request':'Continue'} →</button></div>`;
+    }
+
+    function summaryMarkup() {
+      const chosenExtras=CONFIG.extras.filter(x=>state.extras.has(x.id));
+      const extrasText=[...(state.extraOutfit?[`${CONFIG.extraOutfit.name} (${money(CONFIG.extraOutfit.price)})`]:[]),...chosenExtras.map(x=>`${x.name} (${money(x.price)})`)];
+      return `<div class="step-panel"><h3 class="step-title">Your little custom creation ♡</h3><p class="step-subtitle">Take a moment to check your selections before sending your request.</p>
+        <div class="summary-list">
+          <div class="summary-row"><span>Video length</span><strong>${escapeHTML(selectedLength()?.label||"Not selected")}</strong></div>
+          <div class="summary-row"><span>Selected outfit</span><strong>${escapeHTML(selectedOutfit()?.name||"Not selected")}</strong></div>
+          <div class="summary-row"><span>Additional options</span><strong>${extrasText.length?escapeHTML(extrasText.join("\\n")):"None"}</strong></div>
+          <div class="summary-row"><span>Name for video</span><strong>${escapeHTML(state.name||"Not specified")}</strong></div>
+          <div class="summary-row"><span>Preferences</span><strong>${escapeHTML(state.preferences||"Not specified")}</strong></div>
+          <div class="summary-row"><span>Reference</span><strong>${escapeHTML(state.reference||"Not specified")}</strong></div>
+        </div>
+        <div class="summary-total"><span>Estimated total</span><strong>${money(total())}</strong></div>
+        <div class="notice">${escapeHTML(CONFIG.copy.note)} The total is an estimate and may change if the request needs adjustments.</div>
+        <div class="builder-footer"><button class="btn btn-soft" type="button" data-back>← Edit</button><button class="btn btn-primary" type="button" id="submitRequest">Submit request ♡</button></div>
+      </div>`;
+    }
+
+    function bindStep() {
+      document.querySelectorAll("[data-length]").forEach(btn=>btn.addEventListener("click",()=>{
+        state.lengthId=btn.dataset.length; renderStep();
+      }));
+      document.querySelectorAll("[data-outfit]").forEach(btn=>btn.addEventListener("click",()=>{
+        state.outfitId=btn.dataset.outfit; renderStep();
+      }));
+      const extraOutfit=$("#extraOutfit");
+      if(extraOutfit) extraOutfit.addEventListener("change",e=>state.extraOutfit=e.target.checked);
+      document.querySelectorAll("[data-extra]").forEach(input=>input.addEventListener("change",e=>{
+        e.target.checked?state.extras.add(e.target.dataset.extra):state.extras.delete(e.target.dataset.extra);
+      }));
+      const name=$("#customerName"), prefs=$("#preferences"), ref=$("#reference");
+      if(name) name.addEventListener("input",e=>state.name=e.target.value);
+      if(prefs) prefs.addEventListener("input",e=>state.preferences=e.target.value);
+      if(ref) ref.addEventListener("input",e=>state.reference=e.target.value);
+      const back=$("[data-back]"), next=$("[data-next]");
+      if(back) back.addEventListener("click",()=>{state.step=Math.max(1,state.step-1);renderStep()});
+      if(next) next.addEventListener("click",()=>{
+        if(state.step===1&&!state.lengthId){toast("Please choose a video length.");return}
+        if(state.step===2&&!state.outfitId){toast("Please choose an outfit.");return}
+        state.step=Math.min(5,state.step+1);renderStep();
+      });
+      const submit=$("#submitRequest");
+      if(submit) submit.addEventListener("click",submitOrder);
+    }
+
+    function buildOrderText() {
+      const extraNames=CONFIG.extras.filter(x=>state.extras.has(x.id)).map(x=>`${x.name}: ${money(x.price)}`);
+      if(state.extraOutfit) extraNames.unshift(`${CONFIG.extraOutfit.name}: ${money(CONFIG.extraOutfit.price)}`);
+      return [
+        `${CONFIG.copy.title} — Custom request`,
+        `Reference: ${state.orderRef}`,
+        `Video length: ${selectedLength().label} (${money(selectedLength().price)})`,
+        `Outfit: ${selectedOutfit().name}`,
+        `Extras: ${extraNames.length?extraNames.join(", "):"None"}`,
+        `Name to use: ${state.name||"Not specified"}`,
+        `Additional preferences: ${state.preferences||"Not specified"}`,
+        `Reference / inspiration: ${state.reference||"Not specified"}`,
+        `Estimated total: ${money(total())}`,
+        "",
+        CONFIG.copy.note
+      ].join("\n");
+    }
+
+    async function submitOrder() {
+      const button=$("#submitRequest");
+      if(!state.orderRef) state.orderRef="PUR-"+Date.now().toString(36).toUpperCase().slice(-6)+"-"+Math.random().toString(36).slice(2,5).toUpperCase();
+      state.requestText=buildOrderText();
+      button.disabled=true; button.textContent="Preparing request…";
+      let status="Ready to send";
+      if(CONFIG.contact.orderEndpoint) {
+        try {
+          const response=await fetch(CONFIG.contact.orderEndpoint,{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({reference:state.orderRef,order:{length:selectedLength(),outfit:selectedOutfit(),extraOutfit:state.extraOutfit,extras:CONFIG.extras.filter(x=>state.extras.has(x.id)),name:state.name,preferences:state.preferences,reference:state.reference,estimatedTotal:total(),currency:CONFIG.currency}})
+          });
+          if(!response.ok) throw new Error("Request failed");
+          status="Request sent to the studio endpoint";
+        } catch(error) {
+          status="Endpoint unavailable — copy your request or send it via Telegram";
+        }
+      } else {
+        status="Not sent yet — copy your request or send it via Telegram";
+      }
+      renderConfirmation(status);
+    }
+
+    function renderConfirmation(status) {
+      const body=$("#builderBody");
+      const tg=CONFIG.contact.telegram;
+      body.innerHTML=`<div class="success-panel step-panel">
+        <div class="success-icon">♡</div><div class="eyebrow">Request prepared</div>
+        <h3>Your request is ready</h3>
+        <p class="muted" style="max-width:500px;margin:0 auto 8px;font-size:13px">${escapeHTML(status)}. No payment has been taken.</p>
+        <div class="reference">${escapeHTML(state.orderRef)}</div>
+        <div class="summary-list" style="text-align:left">${state.requestText.split("\n").map(line=>`<div class="summary-row"><span>${escapeHTML(line.split(":")[0]||"")}</span><strong>${escapeHTML(line.includes(":")?line.slice(line.indexOf(":")+1).trim():line)}</strong></div>`).join("")}</div>
+        <div class="summary-actions" style="justify-content:center">
+          <button class="btn btn-primary" id="copyOrder">Copy order details ♡</button>
+          <a class="btn btn-soft" id="sendTelegram" href="${escapeHTML(tg)}" target="_blank" rel="noopener noreferrer">Send my request to Alice ↗</a>
+        </div>
+        <p class="muted" style="font-size:11px;margin:17px auto 0;max-width:480px">Please paste the copied details into your Telegram message. Alice will review your request and confirm availability, final pricing and payment instructions personally.</p>
+        <button class="btn btn-soft btn-small" id="newRequest" style="margin-top:24px">Create another request</button>
+      </div>`;
+      $("#copyOrder").addEventListener("click",async()=>{
+        try {await navigator.clipboard.writeText(state.requestText);toast("Order details copied.");}
+        catch(e){const area=document.createElement("textarea");area.value=state.requestText;document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();toast("Order details copied.");}
+      });
+      $("#sendTelegram").addEventListener("click",e=>{
+        if(!tg||tg==="https://t.me/your_username"){e.preventDefault();toast("Please configure your Telegram link in CONFIG.");return}
+        const url=new URL(tg); url.searchParams.set("text",state.requestText);
+        e.currentTarget.href=url.toString();
+      });
+      $("#newRequest").addEventListener("click",()=>{
+        state.step=1;state.lengthId=CONFIG.videoLengths[3].id;state.outfitId=CONFIG.outfits[0].id;state.extraOutfit=false;state.extras.clear();state.preferences="";state.name="";state.reference="";state.orderRef="";renderStep();
+      });
+    }
+
+    /* Age confirmation is session-only; no identity data is collected. */
+    const ageGate=$("#ageGate");
+    // Storage can be unavailable in some local-file or embedded browser contexts.
+    // The age gate must still close for the current page session in that case.
+    let ageAlreadyConfirmed = false;
+    try {
+      ageAlreadyConfirmed = window.sessionStorage.getItem("purrlie_age_confirmed") === "yes";
+    } catch (error) {
+      ageAlreadyConfirmed = false;
+    }
+    if (ageAlreadyConfirmed) ageGate.hidden = true;
+
+    $("#ageYes").addEventListener("click", () => {
+      try { window.sessionStorage.setItem("purrlie_age_confirmed", "yes"); } catch (error) { /* session-only fallback */ }
+      ageGate.hidden = true;
+    });
+    $("#ageNo").addEventListener("click", () => {
+      window.location.href = "https://www.google.com/";
+    });
+
+    $("#menuToggle").addEventListener("click",()=>{
+      const links=$("#navLinks"), open=links.classList.toggle("open");
+      $("#menuToggle").setAttribute("aria-expanded",String(open));
+      $("#menuToggle").textContent=open?"×":"☰";
+    });
+    $("#navLinks").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{
+      $("#navLinks").classList.remove("open");$("#menuToggle").setAttribute("aria-expanded","false");$("#menuToggle").textContent="☰";
+    }));
+    document.querySelectorAll(".faq-question").forEach(button=>button.addEventListener("click",()=>{
+      const item=button.closest(".faq-item"), open=item.classList.toggle("open");
+      button.setAttribute("aria-expanded",String(open));
+    }));
+
+    $("#telegramLink").href=CONFIG.contact.telegram;
+    $("#boostyLink").href=CONFIG.contact.boosty;
+    $("#year").textContent=new Date().getFullYear();
+    renderStep();
+
+    /* Scroll reveal: progressively enhanced and disabled for reduced-motion users. */
+    if("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+        if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}
+      }),{threshold:.12});
+      document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+    } else document.querySelectorAll(".reveal").forEach(el=>el.classList.add("visible"));
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getStorage } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    getStorage(app);
+
+    async function loadManagedImages() {
+      const slots = ["alice-portrait", "about-portrait", "outfit-1"];
+      for (const slot of slots) {
+        try {
+          const snap = await getDoc(doc(db, "siteImages", slot));
+          if (!snap.exists()) continue;
+          const data = snap.data();
+          if (!data.downloadURL) continue;
+          document.querySelectorAll(`[data-site-image="${slot}"]`).forEach(img => {
+            img.src = data.downloadURL;
+            img.hidden = false;
+          });
+          document.querySelectorAll(`[data-image-placeholder="${slot}"]`).forEach(el => el.hidden = true);
+        } catch (err) { console.warn("Could not load image slot:", slot, err); }
+      }
+    }
+    loadManagedImages();
+
+    const translations = {
+      "Home":"Главная","About me":"Обо мне","Custom videos":"Персональные видео","FAQ":"Вопросы","Contact":"Контакты",
+      "Create your video ♡":"Создать видео ♡","Get to know me":"Познакомиться со мной",
+      "Purrlie custom studio · made with care":"Purrlie Custom Studio · создано с заботой",
+      "Something special,":"Что-то особенное,","just for you":"только для тебя",
+      "Welcome to my little custom studio. Create a personalized video with your favorite details, choose your preferences and let me make something special for you.":"Добро пожаловать в мою небольшую студию персональных видео. Выбери детали и пожелания, а я создам для тебя что-то особенное.",
+      "Alice's portrait":"Портрет Alice","Replace this placeholder with your own image in the project assets.":"Здесь будет фотография, которую можно загрузить через админ-панель.",
+      "A little glimpse":"Немного обо мне","Your second portrait can go here.":"Здесь можно разместить ещё одну фотографию.",
+      "Your custom video":"Твоё персональное видео","STEP ":"ШАГ "," OF 5":" ИЗ 5",
+      "How long should our little video be?":"Какой продолжительности будет видео?",
+      "Choose the length that feels right for you.":"Выбери подходящую продолжительность.",
+      "Personal custom video":"Персональное видео","Let's choose a look ♡":"Выберем образ ♡",
+      "Select the outfit you'd like me to wear. Outfit images can be replaced with your own photos.":"Выбери образ, в котором я буду сниматься. Фотографии образов можно заменить своими.",
+      "A look of your choice":"Образ на выбор","Additional outfit":"Дополнительный образ",
+      "Add another outfit to your video.":"Добавить ещё один образ в видео.",
+      "Make it a little more personal":"Добавим индивидуальности","Choose any optional extras you'd like to include.":"Выбери дополнительные опции, если они тебе нужны.",
+      "Name to use in the video":"Как к тебе обращаться в видео","(optional)":"(необязательно)",
+      "How should I address you?":"Как мне к тебе обращаться?","Additional preferences":"Дополнительные пожелания",
+      "Share any details or preferences you'd like me to consider...":"Расскажи о деталях и пожеланиях, которые мне стоит учесть...",
+      "Reference or inspiration":"Пример или вдохновение","A short description or a public link (not an upload)":"Краткое описание или общедоступная ссылка",
+      "← Edit":"← Назад","Continue →":"Продолжить →","Submit request ♡":"Отправить запрос ♡",
+      "Copy order details ♡":"Скопировать детали заказа ♡","Send my request to Alice ↗":"Отправить запрос Alice ↗",
+      "Create another request":"Создать новый запрос","I'm 18 or older":"Мне уже исполнилось 18 лет",
+      "Leave website":"Покинуть сайт","Welcome to Purrlie ♡":"Добро пожаловать в Purrlie ♡",
+      "18+ only. Please don't include payment details, passwords, identity documents or highly sensitive personal information in your request. Requests are reviewed manually; submitting this form does not create a confirmed order or trigger a payment.":"Только 18+. Не указывай в запросе платёжные данные, пароли, документы или другую особо чувствительную информацию. Все запросы рассматриваются вручную. Отправка формы не означает подтверждение заказа и не запускает оплату.",
+      "Choose any optional extras you'd like to include.":"Выбери дополнительные опции, если они тебе нужны.",
+      "Personal greeting":"Персональное приветствие","A personalized greeting using the name you provide.":"Персональное приветствие с указанным тобой именем.",
+      "Second outfit":"Второй образ","Include a second outfit in the video.":"Добавить второй образ в видео.",
+      "Personalized scenario":"Персональный сценарий","Suggest a simple theme or scenario for Alice to review.":"Предложи тему или сценарий, который Alice рассмотрит.",
+      "Additional 5 minutes":"Дополнительные 5 минут","Extend the selected video by five minutes.":"Увеличить продолжительность видео на пять минут.",
+      "Please don't include private account details, payment information or sensitive personal data.":"Не указывай данные аккаунтов, платёжную информацию или конфиденциальные персональные сведения.",
+      "A short description or a public link (not an upload)":"Краткое описание или общедоступная ссылка (не загрузка файла)",
+      "How it works":"Как это работает","Choose your options":"Выбери параметры","Tell me what you have in mind":"Расскажи о своих пожеланиях",
+      "Your request is not confirmed until Alice has reviewed and personally confirmed the details.":"Запрос не считается подтверждённым, пока Alice лично не рассмотрит и не подтвердит детали.",
+      "Copy order details ♡":"Скопировать детали заказа ♡","Your request has been prepared.":"Твой запрос подготовлен."
+    };
+    let currentLang = localStorage.getItem("purrlie_language") || "en";
+    const textWalker = () => document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    function translateTextNode(node) {
+      if (!node.__purrlieOriginal) node.__purrlieOriginal = node.nodeValue;
+      const original = node.__purrlieOriginal;
+      if (currentLang === "en") { node.nodeValue = original; return; }
+      let translated = original;
+      for (const [en, ru] of Object.entries(translations)) {
+        if (translated.includes(en)) translated = translated.replaceAll(en, ru);
+      }
+      node.nodeValue = translated;
+    }
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("purrlie_language", lang);
+      document.documentElement.lang = lang;
+      document.getElementById("langEN").setAttribute("aria-pressed", String(lang === "en"));
+      document.getElementById("langRU").setAttribute("aria-pressed", String(lang === "ru"));
+      const walker = textWalker(), nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(translateTextNode);
+      document.querySelectorAll("[placeholder]").forEach(el => {
+        if (!el.dataset.originalPlaceholder) el.dataset.originalPlaceholder = el.placeholder;
+        el.placeholder = lang === "ru" ? (translations[el.dataset.originalPlaceholder] || el.dataset.originalPlaceholder) : el.dataset.originalPlaceholder;
+      });
+    }
+    // The order builder re-renders its contents after each step; translate
+    // newly-created text nodes using the active language.
+    const languageObserver = new MutationObserver(records => {
+      for (const record of records) {
+        record.addedNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE) translateTextNode(node);
+          else if (node.nodeType === Node.ELEMENT_NODE) {
+            const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) translateTextNode(walker.currentNode);
+            node.querySelectorAll?.("[placeholder]").forEach(el => {
+              if (!el.dataset.originalPlaceholder) el.dataset.originalPlaceholder = el.placeholder;
+              el.placeholder = currentLang === "ru" ? (translations[el.dataset.originalPlaceholder] || el.dataset.originalPlaceholder) : el.dataset.originalPlaceholder;
+            });
+          }
+        });
+      }
+    });
+    languageObserver.observe(document.body, {childList:true,subtree:true});
+    document.getElementById("langEN").addEventListener("click", () => applyLanguage("en"));
+    document.getElementById("langRU").addEventListener("click", () => applyLanguage("ru"));
+    applyLanguage(currentLang);
+  </script>
+
+</body>
+</html>
