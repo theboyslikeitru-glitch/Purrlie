@@ -1,0 +1,278 @@
+=====================================================================
+PULSE ARENA — ПРАВИЛА БЕЗОПАСНОСТИ FIREBASE (Firestore Rules) + ЧЕК-ЛИСТ ЗАЩИТЫ
+Проект Firebase: pulse-d44de
+=====================================================================
+
+ГЛАВНЫЙ ПРИНЦИП
+Клиент (браузер) никогда не является источником истины для денег и результатов.
+Всё, что влияет на баланс, турнир, сделку, рейтинг и призы, ЗАПИСЫВАЕТ ТОЛЬКО СЕРВЕР
+(Cloud Functions + Admin SDK). Admin SDK обходит правила, поэтому в правилах для таких
+коллекций стоит `allow write: if false` — любая попытка записи из консоли браузера,
+Postman, подмены JS-кода или DevTools будет отклонена сервером Google.
+
+Клиенту разрешено писать ТОЛЬКО:
+  1) свой публичный профиль (никнейм + аватар) — со строгой валидацией полей;
+  2) резервирование уникального никнейма;
+  3) обращение в поддержку (с жёсткими лимитами длины);
+  4) пометку своих уведомлений как прочитанных (меняется только поле `read`).
+
+---------------------------------------------------------------------
+ЧАСТЬ 1. КАК ПРИМЕНИТЬ
+---------------------------------------------------------------------
+Firebase Console → Build → Firestore Database → вкладка Rules →
+вставьте текст из блока «FIRESTORE RULES» ниже (от `rules_version` до последней `}`) → Publish.
+
+Либо через CLI:  firebase deploy --only firestore:rules   (файл firestore.rules)
+
+Дополнительно (если Storage когда-нибудь будет включён) вставьте блок «STORAGE RULES».
+
+---------------------------------------------------------------------
+ЧАСТЬ 2. FIRESTORE RULES
+---------------------------------------------------------------------
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- вспомогательные функции ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    // Только вход через Google с подтверждённой почтой.
+    function verifiedGoogle() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      // custom claim выдаётся только через Admin SDK (серверный скрипт)
+      return signedIn() && request.auth.token.admin == true;
+    }
+    function onlyKeys(keys) {
+      return request.resource.data.keys().hasOnly(keys);
+    }
+    function hasAllKeys(keys) {
+      return request.resource.data.keys().hasAll(keys);
+    }
+    function validUsername(n) {
+      return n is string && n.matches('^[A-Za-z0-9_]{3,16}$');
+    }
+    // Аватар: пустой или маленький data-URL изображения (до ~70 КБ)
+    function validAvatar(a) {
+      return a == null
+        || (a is string && a.size() <= 70000 && a.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+    function claimPath(name) {
+      return /databases/$(database)/documents/usernames/$(name.lower());
+    }
+
+    // ---------- ПУБЛИЧНЫЙ ПРОФИЛЬ (никнейм + аватар) ----------
+    // В документе НЕТ почты, баланса, рейтинга и ничего, что нельзя показывать другим игрокам.
+    match /users/{uid} {
+      allow get: if signedIn();          // читать профиль конкретного игрока можно
+      allow list: if false;              // перечислять/скрапить всех игроков нельзя
+
+      allow create: if isOwner(uid) && verifiedGoogle()
+        && onlyKeys(['username', 'avatar', 'createdAt', 'updatedAt'])
+        && hasAllKeys(['username', 'createdAt', 'updatedAt'])
+        && validUsername(request.resource.data.username)
+        && validAvatar(request.resource.data.get('avatar', null))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        // никнейм обязан быть зарезервирован этим же пользователем в этом же batch
+        && getAfter(claimPath(request.resource.data.username)).data.uid == uid;
+
+      allow update: if isOwner(uid) && verifiedGoogle()
+        && onlyKeys(['username', 'avatar', 'createdAt', 'updatedAt'])
+        && request.resource.data.createdAt == resource.data.createdAt          // дата регистрации неизменна
+        && request.resource.data.updatedAt == request.time                     // только серверное время
+        && request.time > resource.data.updatedAt + duration.value(3, 's')     // анти-флуд
+        && validUsername(request.resource.data.username)
+        && validAvatar(request.resource.data.get('avatar', null))
+        && (request.resource.data.username == resource.data.username
+            || getAfter(claimPath(request.resource.data.username)).data.uid == uid);
+
+      allow delete: if false;
+    }
+
+    // ---------- УНИКАЛЬНОСТЬ НИКНЕЙМОВ ----------
+    match /usernames/{name} {
+      allow get: if signedIn();          // проверка «занят ли ник»
+      allow list: if false;
+      allow create: if verifiedGoogle()
+        && name.matches('^[a-z0-9_]{3,16}$')
+        && onlyKeys(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;   // create невозможен, если документ уже существует
+      allow update: if false;                                  // чужой ник перехватить нельзя
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---------- ДЕНЬГИ И БАЛАНСЫ: ТОЛЬКО СЕРВЕР ----------
+    match /wallets/{uid} {                       // { available, inPlay, updatedAt }
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+    match /ledger/{entryId} {                    // неизменяемый журнал операций (append-only на сервере)
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // ---------- ТУРНИРЫ, УЧАСТИЕ, СДЕЛКИ: ТОЛЬКО СЕРВЕР ----------
+    match /tournaments/{tid} {
+      allow read: if signedIn();                 // название, статус, время, призовой фонд — публично
+      allow write: if false;                     // создание/старт/завершение/призы — только Cloud Functions
+      match /entries/{uid} {                     // участие и итоговое место
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if false;
+      }
+      match /standings/{uid} {                   // живая таблица (обновляет сервер)
+        allow read: if signedIn();
+        allow write: if false;
+      }
+    }
+    match /trades/{tradeId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;                     // открытие и расчёт сделки — только по серверной цене
+    }
+    match /leaderboard/{entryId} {
+      allow read: if signedIn();
+      allow write: if false;                     // рейтинг считает только сервер
+    }
+    match /stats/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+    match /market/{assetId} {                    // официальные котировки (пишет сервер)
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---------- УВЕДОМЛЕНИЯ ----------
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, delete: if false;            // создаёт только сервер
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+    }
+
+    // ---------- ПОДДЕРЖКА ----------
+    match /supportTickets/{id} {
+      allow create: if verifiedGoogle()
+        && onlyKeys(['uid', 'subject', 'message', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 3 && request.resource.data.subject.size() <= 80
+        && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 1000;
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---------- ВСЁ ОСТАЛЬНОЕ ЗАПРЕЩЕНО ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+---------------------------------------------------------------------
+ЧАСТЬ 3. STORAGE RULES (сейчас Storage не используется — закрываем полностью)
+---------------------------------------------------------------------
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+---------------------------------------------------------------------
+ЧАСТЬ 4. ЧТО ОБЯЗАТЕЛЬНО СДЕЛАТЬ НА СЕРВЕРЕ (Cloud Functions, 2nd gen)
+---------------------------------------------------------------------
+Правила выше закрывают клиента. Чтобы игра работала «по-настоящему», перенесите в
+Cloud Functions (httpsCallable / HTTPS + проверка ID-токена) эти операции — они же перечислены
+в app.js в слое Api (CONFIG.apiBase):
+
+  getDashboard / getTournaments / getTournamentDetails
+  joinTournament(tournamentId)   — Firestore transaction:
+        1) проверить статус турнира, лимит игроков (30), окно регистрации (закрыта за 30 сек до старта);
+        2) проверить, что игрок ещё не участвует (документ entries/{uid} не существует);
+        3) проверить wallets/{uid}.available >= 2 и списать 2 USD;
+        4) создать entries/{uid}, записать ledger (type=entry, уникальный idempotencyKey);
+        5) всё в ОДНОЙ транзакции — либо всё, либо ничего.
+  placeTrade({asset, dir, amount, expSec, account})
+        — цена входа берётся ТОЛЬКО на сервере (официальная котировка), а не из запроса;
+        — проверка суммы (мин/макс), баланса (турнирного или основного), экспирации, статуса турнира;
+        — списание ставки и создание trades/{id} в одной транзакции;
+        — Cloud Tasks / Scheduler ставит задачу расчёта на момент экспирации.
+  settleTrade(tradeId)           — серверная функция: берёт официальную цену на момент expTs,
+        определяет win/lose/draw, зачисляет выплату, пишет ledger; идемпотентна (повторный вызов ничего не меняет).
+  finalizeTournament(tid)        — по расписанию: фиксирует итоговую таблицу, считает призы
+        по конфигурации (60/25/15, 70/30, 100; 80% фонда), зачисляет награды, обновляет рейтинг.
+  grantWelcomeBonus              — триггер auth.user().onCreate: единоразово начисляет 100 USD
+        виртуального баланса (документ wallets/{uid} + ledger). Клиент сам себе бонус начислить не может.
+  revokeAllSessions              — admin.auth().revokeRefreshTokens(uid) для кнопки «выйти на всех устройствах».
+
+Требования ко всем функциям:
+  • `enforceAppCheck: true` и проверка `request.auth.uid` (не доверять uid из тела запроса);
+  • валидация всех входных данных (типы, диапазоны, белые списки);
+  • идемпотентность (idempotencyKey) и транзакции для любых денежных операций;
+  • время — только `FieldValue.serverTimestamp()` / `Date.now()` на сервере;
+  • ограничение частоты (rate limit) на пользователя и на IP (например, 10 сделок/мин);
+  • логирование + алерты на аномалии (серия идеальных выигрышей, много аккаунтов с одного IP);
+  • один человек — один аккаунт: требуйте Google-вход с подтверждённой почтой (уже включено в правилах).
+
+---------------------------------------------------------------------
+ЧАСТЬ 5. ЗАЩИТА ВНЕ ПРАВИЛ (делается в консолях Google)
+---------------------------------------------------------------------
+1) Firebase App Check (Build → App Check): включить для Auth, Firestore, Cloud Functions;
+   провайдер reCAPTCHA Enterprise (или v3) для веба; перевести режим в Enforce.
+   Это отсекает запросы не из вашего сайта (скрипты, боты, подделанные клиенты).
+
+2) Google Cloud Console → APIs & Services → Credentials → API key «Browser key»:
+   • Application restrictions → HTTP referrers: только ваш боевой домен и localhost для разработки;
+   • API restrictions → оставить только: Identity Toolkit API, Token Service API, Cloud Firestore API,
+     Firebase Installations API (и Firebase App Check API).
+   (apiKey из firebaseConfig — публичный идентификатор, но ограничивать его обязательно.)
+
+3) Authentication → Settings → Authorized domains: оставить только боевой домен(ы).
+   Authentication → Sign-in method: включён только Google; Email/Password, анонимный вход и др. — отключены.
+   Включите «Email enumeration protection» и «Multi-factor/SMS region policy» при необходимости.
+
+4) Firestore: включить Point-in-time recovery и ежедневные бэкапы; задать бюджетные оповещения
+   (Billing → Budgets & alerts), чтобы атака на чтение/запись не привела к счёту.
+
+5) Cloud Functions: минимальные IAM-роли для сервисного аккаунта; секреты — только в Secret Manager;
+   отключить публичный доступ к функциям, где он не нужен (`invoker: private` / проверка токена).
+
+6) Hosting: заголовки безопасности (firebase.json → hosting.headers):
+   Content-Security-Policy (script-src: 'self', apis.google.com, www.gstatic.com, unpkg.com),
+   X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin,
+   X-Frame-Options: DENY, Strict-Transport-Security (preload).
+   Для CDN-скриптов добавить Subresource Integrity (integrity="sha384-…" + crossorigin) или загружать копии с вашего домена.
+
+7) Доступ администраторов: только через custom claims (`admin: true`), выдаются отдельным защищённым скриптом;
+   включить 2FA на всех аккаунтах с доступом к проекту Firebase/Google Cloud.
+
+---------------------------------------------------------------------
+ЧАСТЬ 6. ПОЧЕМУ ПОДМЕНА БАЛАНСА В БРАУЗЕРЕ НЕ СРАБОТАЕТ (в боевой версии)
+---------------------------------------------------------------------
+  • Баланс лежит в `wallets/{uid}`: `allow write: if false` → изменить его из клиента невозможно.
+  • Сделки создаются только функцией placeTrade по серверной цене → подмена цены/результата невозможна.
+  • Итоги турниров и призы считает finalizeTournament на сервере → клиентские значения игнорируются.
+  • Никнейм/аватар проверяются правилами (формат, размер, уникальность, анти-флуд).
+  • Лишние поля (`balance`, `rating`, `isAdmin` …) в `users/{uid}` запрещены правилом `onlyKeys`.
+  • Админ-права — только custom claim, который клиент выдать себе не может.
+  • App Check + ограничения API-ключа не дают использовать ваш бэкенд из чужих клиентов.
+
+ВАЖНО О ТЕКУЩЕЙ ДЕМО-ВЕРСИИ
+Пока в CONFIG.apiBase (app.js) не указан адрес Cloud Functions, виртуальная экономика (баланс,
+сделки, турниры) работает локально в браузере и предназначена только для демонстрации — её можно
+изменить через DevTools. Это НЕ защищено и не должно использоваться для реальных денег или призов.
+Как только функции из Части 4 развёрнуты, укажите apiBase — и клиент перейдёт на серверный режим
+без переписывания интерфейса, а правила из Части 2 запретят любые клиентские записи в денежные коллекции.
